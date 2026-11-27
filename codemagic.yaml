@@ -17,9 +17,11 @@ workflows:
           npm ci
 
       - name: Install Sharp image processor
-        script: |
-          npm install --global sharp-cli
+         script: |
+          npm uninstall --global sharp-cli || true
+          npm install --global sharp-cli@5.2.0
           sharp --version
+          which sharp
 
       - name: Generate iOS native project
         script: |
