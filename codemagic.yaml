@@ -7,7 +7,7 @@ workflows:
     max_build_duration: 60
 
     environment:
-      node: latest
+      node: 20
       xcode: latest
       cocoapods: default
 
@@ -17,7 +17,7 @@ workflows:
           npm ci
 
       - name: Install Sharp image processor
-         script: |
+        script: |
           npm uninstall --global sharp-cli || true
           npm install --global sharp-cli@5.2.0
           sharp --version
