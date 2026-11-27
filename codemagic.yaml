@@ -1,0 +1,61 @@
+
+workflows:
+  ios-unsigned:
+    name: MyFirstIOSApp Unsigned IPA
+
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    environment:
+      node: latest
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm ci
+
+      - name: Generate iOS native project
+        script: |
+          npx expo prebuild --platform ios --no-install
+
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install
+          cd ..
+
+      - name: Build unsigned iOS app
+        script: |
+          xcodebuild \
+            -workspace "ios/MyFirstIOSApp.xcworkspace" \
+            -scheme "MyFirstIOSApp" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/MyFirstIOSApp.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: MyFirstIOSApp.app tidak ditemukan"
+            find "$CM_BUILD_DIR/build" -name "*.app"
+            exit 1
+          fi
+
+          mkdir -p "$CM_BUILD_DIR/Payload"
+          cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
+
+          cd "$CM_BUILD_DIR"
+          zip -r MyFirstIOSApp-unsigned.ipa Payload
+
+    artifacts:
+      - MyFirstIOSApp-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
