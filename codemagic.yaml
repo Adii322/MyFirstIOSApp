@@ -11,14 +11,21 @@ workflows:
       xcode: latest
       cocoapods: default
 
-    scripts:
-      - name: Install Node dependencies
-        script: |
-          npm ci
 
-      - name: Generate iOS native project
-        script: |
-          npx expo prebuild --platform ios --no-install
+scripts:
+  - name: Install Node dependencies
+    script: |
+      npm ci
+
+  - name: Install Sharp image processor
+    script: |
+      npm install --global sharp-cli
+      sharp --version
+
+  - name: Generate iOS native project
+    script: |
+      npx expo prebuild --platform ios --no-install
+
 
       - name: Install CocoaPods
         script: |
