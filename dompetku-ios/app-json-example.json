@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "DompetKu",
+    "slug": "dompetku",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.namaanda.dompetku"
+    },
+    "plugins": ["expo-notifications"]
+  }
+}
