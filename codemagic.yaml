@@ -1,29 +1,21 @@
 
 workflows:
-  ios-unsigned:
-    name: MyFirstIOSApp Unsigned IPA
-
+  dompetku-ios-unsigned:
+    name: DompetKu iOS Unsigned IPA
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
 
     environment:
-      node: 20
+      node: v22.13.1
       xcode: latest
       cocoapods: default
 
     scripts:
-      - name: Install Node dependencies
+      - name: Install dependencies
         script: |
           npm ci
 
-      - name: Install Sharp image processor
-        script: |
-          npm uninstall --global sharp-cli || true
-          npm install --global sharp-cli@5.2.0
-          sharp --version
-          which sharp
-
-      - name: Generate iOS native project
+      - name: Generate native iOS project
         script: |
           npx expo prebuild --platform ios --no-install
 
@@ -33,32 +25,56 @@ workflows:
           pod install
           cd ..
 
-      - name: Check Xcode workspace and scheme
-        script: |
-          ls ios/*.xcworkspace
-          xcodebuild -list -workspace ios/MyFirstIOSApp.xcworkspace
-
       - name: Build unsigned iOS app
         script: |
+          set -e
+
+          PROJECT=$(find ios -maxdepth 1 -type d -name "*.xcodeproj" -print -quit)
+
+          WORKSPACE=$(find ios -maxdepth 1 -type d -name "*.xcworkspace" -print -quit)
+
+          if [ -z "$PROJECT" ] || [ -z "$WORKSPACE" ]; then
+            echo "Xcode project or workspace not found"
+            exit 1
+          fi
+
+          SCHEME_FILE=$(find "$PROJECT/xcshareddata/xcschemes" \
+            -maxdepth 1 -type f -name "*.xcscheme" -print -quit)
+
+          if [ -z "$SCHEME_FILE" ]; then
+            echo "Shared Xcode scheme not found"
+            xcodebuild -list -workspace "$WORKSPACE"
+            exit 1
+          fi
+
+          SCHEME=$(basename "$SCHEME_FILE" .xcscheme)
+
+          echo "Workspace: $WORKSPACE"
+          echo "Scheme: $SCHEME"
+
           xcodebuild \
-            -workspace "ios/MyFirstIOSApp.xcworkspace" \
-            -scheme "MyFirstIOSApp" \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
             -configuration Release \
-            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath "$CM_BUILD_DIR/build" \
+            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
             build
 
       - name: Package unsigned IPA
         script: |
-          APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/MyFirstIOSApp.app"
+          set -e
 
-          if [ ! -d "$APP_PATH" ]; then
-            echo "ERROR: MyFirstIOSApp.app tidak ditemukan"
-            find "$CM_BUILD_DIR/build" -name "*.app"
+          APP_PATH=$(find \
+            "$CM_BUILD_DIR/DerivedData/Build/Products/Release-iphoneos" \
+            -maxdepth 1 \
+            -type d \
+            -name "*.app" \
+            -print -quit)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "Built app not found"
             exit 1
           fi
 
@@ -66,8 +82,8 @@ workflows:
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
 
           cd "$CM_BUILD_DIR"
-          zip -r MyFirstIOSApp-unsigned.ipa Payload
+          zip -r DompetKu-unsigned.ipa Payload
 
     artifacts:
-      - build/Build/Products/Release-iphoneos/*.app
-      - MyFirstIOSApp-unsigned.ipa
+      - DompetKu-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
