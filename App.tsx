@@ -947,7 +947,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={BG} />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.appContainer}>
         {renderHeader()}
         <ScrollView style={styles.mainScroll} contentContainerStyle={styles.mainContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
   debtNote: { color: '#657994', fontSize: 10, marginTop: 8, marginBottom: 3 },
   paidLabel: { color: GREEN, fontSize: 10, fontWeight: '900' },
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
-  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,35,65,0.42)' },
+  modalBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,65,0.42)' },
   modalSheet: { maxHeight: '91%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: Platform.OS === 'ios' ? 24 : 14 },
   modalHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#DDE6F0', alignSelf: 'center', marginBottom: 15 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
